@@ -128,7 +128,7 @@ class TxHistoricCollection(TxCollection):
         self.extra_fields["txgio:general_scale"] = ''
 
         products = {}
-        products_obj = json.loads(coll_api.products)
+        products_obj = json.loads(coll_api['products'])
         # Parse products.
         products['coverage'] = products_obj['coverage']
         products['number_of_frames'] = products_obj['number_of_frames']
