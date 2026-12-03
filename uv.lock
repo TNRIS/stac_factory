@@ -1005,15 +1005,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pdal"
-version = "3.5.3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "numpy" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/09/0d/0bd51e890e68eb1fee2bfea9d20e983a36467d5707f420452f3cd56c1cf1/pdal-3.5.3.tar.gz", hash = "sha256:1d8fb955b91b97ff927d99295d719f8dada16b2c85f778d5c38cf04dcd44f3cc", size = 113622, upload-time = "2025-09-03T16:44:27.742Z" }
-
-[[package]]
 name = "pillow"
 version = "12.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1349,7 +1340,7 @@ wheels = [
 
 [[package]]
 name = "pypgstac"
-version = "0.9.11"
+version = "0.9.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cachetools" },
@@ -1363,9 +1354,9 @@ dependencies = [
     { name = "tenacity" },
     { name = "version-parser" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fb/21/47ffcbc520979496aa93023e10916679f6b4822865b8a3533fd40a7ed75c/pypgstac-0.9.11.tar.gz", hash = "sha256:533a72718e10d30e5f7a98c8c62e26ac51bfeb33bc96a7777125738ce99f7732", size = 1588077, upload-time = "2026-04-07T18:58:16.864Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/37/dd/a6f115bf82148b844e4c6deafa093fb8b4484d6e29b4fada2003b125f7de/pypgstac-0.9.8.tar.gz", hash = "sha256:173fef7af4f069effa00478ae5578cd311fc8f990683a32b95f6b12f485ceeff", size = 1476341, upload-time = "2025-08-04T21:17:42.801Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a2/4d/dbb8f65ed928dae1a560a19d470c9d50e42861dbf2c772b946e0fdd13f16/pypgstac-0.9.11-py3-none-any.whl", hash = "sha256:6aecbdf4b8b6bce61d2339ecea860db9d6e39272091dc16a8cd81ee20a921630", size = 1765686, upload-time = "2026-04-07T18:58:15.02Z" },
+    { url = "https://files.pythonhosted.org/packages/67/d1/32f1f533a8345110d090c688d3b4c08f7272b9a9e283e63fdac47d57adb9/pypgstac-0.9.8-py3-none-any.whl", hash = "sha256:b2ff10ee81924d7919761d8e6437f69d101d4f0386037a0e6f65a5e30506245c", size = 1642158, upload-time = "2025-08-04T21:17:40.916Z" },
 ]
 
 [[package]]
@@ -1825,14 +1816,13 @@ version = "0.9.0"
 source = { virtual = "." }
 dependencies = [
     { name = "boto3" },
-    { name = "gdal" },
+    { name = "gdal", marker = "sys_platform != 'win32'" },
     { name = "geopandas" },
     { name = "jsonschema" },
     { name = "matplotlib" },
     { name = "ogr" },
     { name = "openpyxl" },
     { name = "pandas" },
-    { name = "pdal" },
     { name = "psycopg" },
     { name = "psycopg-pool" },
     { name = "pypgstac" },
@@ -1848,17 +1838,16 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "boto3", specifier = ">=1.42.95" },
-    { name = "gdal", specifier = "==3.12.2" },
+    { name = "gdal", marker = "sys_platform != 'win32'", specifier = "==3.12.2" },
     { name = "geopandas", specifier = ">=1.1.3" },
     { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "matplotlib", specifier = ">=3.10.9" },
     { name = "ogr", specifier = ">=0.61.1" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pandas", specifier = ">=3.0.2" },
-    { name = "pdal", specifier = ">=3.5.3" },
     { name = "psycopg", specifier = ">=3.3.4" },
     { name = "psycopg-pool", specifier = ">=3.3.1" },
-    { name = "pypgstac", specifier = ">=0.9.11" },
+    { name = "pypgstac", specifier = "==0.9.8" },
     { name = "pystac", specifier = ">=1.14.3" },
     { name = "rasterio", specifier = ">=1.5.0" },
     { name = "remotezip", specifier = ">=0.12.3" },
