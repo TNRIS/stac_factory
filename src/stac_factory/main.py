@@ -302,6 +302,14 @@ def gen_this_stac_collection(content_input: ContentInput, s3_configuration):
         log_info("Done getting items. Calling pypgstac loader")
         loader.load_vanilla(file=tx_collection, dict_items=dict_items)
         log_info("Done calling pypgstac loader and done with program. SUCCESS")
+    else:
+        catalog_name = "<missing id input>"
+        if "id" in content_input:
+            catalog_name = content_input["id"]
+
+        raise RuntimeError(
+            f"No catalog found with the name {catalog_name}"
+        )
 
 def gen_local_stac_collection(
     content_input: ContentInput,
