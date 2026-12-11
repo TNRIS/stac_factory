@@ -198,6 +198,5 @@ class RoleBuilder:
                 self.zip_role_store[resource.type] = unique_roles
             return unique_roles
         else:
-            raise ValueError(
-                f"Filetype {resource.ext} not found for stac_items in: {resource.path}"
-            )
+            print(f"Filetype {resource.ext} not found for stac_items in: {resource.path}")
+            return list()
