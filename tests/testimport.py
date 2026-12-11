@@ -9,7 +9,7 @@ DATA_WH_CONF_HISTORIC = None
 # example: stratmap-2019-50cm-brown-county
 content_input = tx_types.ContentInput(
     **{
-        "id": "stratmap-2019-50cm-brown-county",
+        "id": "stratmap-2026-address-points",
         "title": "provided_title",
         "description": "123123123123",
         "txgio:publication_date": "provided publication_date",
