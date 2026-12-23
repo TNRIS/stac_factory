@@ -91,7 +91,7 @@ class TxOldCollection(TxCollection):
             for i in cross_walk.itertuples():
 
                 if i._5 == name or i._4 == name:
-                    coll_api_url = f'{self.settings["API_URL"]}/api/v1/collections?collection_id={i[3]}'
+                    coll_api_url = f'{self.settings["API_URL"]}/api/v1/collections?collection_id={i[1]}'
                     coll_api = requests.get(coll_api_url).json()
                     if len(coll_api["results"]):
                         return coll_api
