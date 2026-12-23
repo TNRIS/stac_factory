@@ -5,6 +5,7 @@ stac.log
 __pycache__
 collections
 API-CollectionID-CollectionName-Crosswalk*
+Datasite-Collections*
 *_testgeom.geojson
 testgeojson
 items
