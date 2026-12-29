@@ -2,7 +2,7 @@ import pystac, requests, json
 from datetime import datetime
 import pandas
 
-from stac_factory.root import ROOT, CROSS_WALK
+from stac_factory.root import ROOT, CROSS_WALK_LORE
 from .tx_collection import TxCollection
 
 # AWS imports
@@ -71,7 +71,7 @@ class TxHistoricCollection(TxCollection):
                 log_info(f"There is no api entry found for {collection_name}")
 
         except Exception as e:
-            log_info(f"Cannot build metadata from api. {collection_name}")
+            log_info(f"Cannot build metadata for historic collection. {collection_name}. Please check the following exception and ensure a tile index file and attribute table are configured as expected. and json file with collection extent is present.")
             log_exception(e)
             return None
 
@@ -80,9 +80,9 @@ class TxHistoricCollection(TxCollection):
 
 
 
-        cross_walk = pandas.read_excel(CROSS_WALK, ["API Collection CW"])["API Collection CW"]
+        cross_walk = pandas.read_excel(CROSS_WALK_LORE, ["LORE"])["LORE"]
         for i in cross_walk.itertuples():
-            if i[4] == name:
+            if i[8] == name:
                 coll_api_url = f'{self.settings["API_URL"]}/api/v1/historical/collections?collection_id={i.collection_id}'
                 return requests.get(coll_api_url).json()
 
