@@ -107,7 +107,7 @@ class TxCollection(pystac.Collection):
         counties = geopandas.read_file(COUNTY_BOUNDARIES)
         counties_buffer = open(COUNTY_BOUNDARIES)
         counties_dict = json.load(counties_buffer)
-        intersections = counties.intersects(self.index.simplify)
+        intersections = counties.intersects(self.index.geometry)
         spatial_tags = ""
 
         for i in range(len(intersections)):
@@ -120,7 +120,7 @@ class TxCollection(pystac.Collection):
         cities = geopandas.read_file(COUNTY_BOUNDARIES)
         cities_buffer = open(CITY_BOUNDARIES)
         cities_dict = json.load(cities_buffer)
-        intersections2 = cities.intersects(self.index.simplify)
+        intersections2 = cities.intersects(self.index.geometry)
         for i in range(len(intersections2)):
             if intersections2[i]:
                 spatial_tags += f",{cities_dict['objects']['TX_Cities']['geometries'][i]['properties']['name']}"

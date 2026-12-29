@@ -9,7 +9,7 @@ from ..util import log_exception
 class TileIndex:
     outline: str
     dict: dict
-    simplify: BaseGeometry
+    geometry: BaseGeometry
 
     def __init__(self, panda_layer: GeoDataFrame):
         """
@@ -25,8 +25,8 @@ class TileIndex:
         """
         try:
             # footprint of a collection as a .geojson file format. Must be of type Polygon or MultiPolygon. 
-
-            self.outline = json.loads(shapely.to_geojson(panda_layer.union_all(), indent=0))
+            self.geometry = panda_layer.union_all()
+            self.outline = json.loads(shapely.to_geojson(self.geometry, indent=0))
             self.dict = panda_layer.to_dict()
         except Exception as e:
             log_exception(e)

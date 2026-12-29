@@ -101,10 +101,7 @@ class TxItem(pystac.Item):
                 )
             geometries = []
             s_geom = preprocessed_geometry["geometry"][index]
-            simplify = s_geom.simplify(
-                tolerance=0.0001, preserve_topology=True
-            )  # Defaults to Douglas Peucker, recommended in api for the_geom.
-            geometries.append(simplify)
+            geometries.append(s_geom)
 
             # Change this to True if you want to have geojson to test with.
             TEST_EXPORT_ITEM = False
@@ -114,7 +111,7 @@ class TxItem(pystac.Item):
                     if not os.path.exists(path):
                         os.makedirs(path)
                     with open(f"{path}/{self.stac_id}_testgeom.geojson", "w") as f:
-                        f.write(shapely.to_geojson(simplify))
+                        f.write(shapely.to_geojson(s_geom))
                 except:
                     log_info("Can't write a test file skipping.")
             geometries.append(preprocessed_geometry["geometry"][index].bounds)
