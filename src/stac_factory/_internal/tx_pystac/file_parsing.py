@@ -17,14 +17,17 @@ class TypeDescriptor(dict):
 
 file_types: dict[str, TypeDescriptor] = {
     ".aux": TypeDescriptor(
-        "Metadata in aux format (Auxilary)", "text/plain", "metadata"
+        "Auxiliary raster metadata file",
+        "application/octet-stream",
+        "metadata",
     ),
+
     ".sdw": TypeDescriptor(
-        "Metadata in sdw format.", "application/vnd.stardivision.writer", "metadata"
+        "MrSID world file for georeferencing", "text/plain", "metadata"
     ),
     ".xml": TypeDescriptor("Metadata in xml format.", "application/xml", "metadata"),
     ".txt": TypeDescriptor("Text file.", "text/plain", "metadata"),
-    ".j2w": TypeDescriptor("Image file.", "application/octet-stream", "metadata"),
+    ".j2w": TypeDescriptor("JPEG 2000 world file", "text/plain", "metadata"),
     ".jgwx": TypeDescriptor(
         "JPEG world file (extended) for georeferencing", "text/plain", "metadata"
     ),
@@ -37,22 +40,19 @@ file_types: dict[str, TypeDescriptor] = {
         "metadata",
     ),
     ".aux.xml": TypeDescriptor(
-        "Auxilary metadata in xml format", "application/xml", "metadata"
+        "Auxiliary metadata in xml format", "application/xml", "metadata"
     ),
     ".jp2.aux.xml": TypeDescriptor(
-        "Auxilary metadata in xml format for .jp2 files", "application/xml", "metadata"
+        "Auxiliary metadata in xml format for .jp2 files", "application/xml", "metadata"
     ),
     ".tif.aux.xml": TypeDescriptor(
-        "Auxilary metadata in xml format for .tif files", "application/xml", "metadata"
+        "Auxiliary metadata in xml format for .tif files", "application/xml", "metadata"
     ),
     ".jpg.aux.xml": TypeDescriptor(
-        "Auxilary metadata in xml format for .jpg files", "application/xml", "metadata"
+        "Auxiliary metadata in xml format for .jpg files", "application/xml", "metadata"
     ),
     ".jpg.ovr": TypeDescriptor(
-        "Auxilary overview of jpen files", "application/octet-stream", "metadata"
-    ),
-    ".aux.xml": TypeDescriptor(
-        "Auxilary metadata in xml format", "application/xml", "metadata"
+        "Auxiliary overview of JPEG files", "application/octet-stream", "metadata"
     ),
     ".tif.xml": TypeDescriptor(
         "Metadata in xml format for .tif files", "application/xml", "metadata"
@@ -61,7 +61,7 @@ file_types: dict[str, TypeDescriptor] = {
         "Metadata in xml format for .jp2 files", "application/xml", "metadata"
     ),
     ".sid.aux.xml": TypeDescriptor(
-        "Auxilary metadata in xml format for .sid files", "application/xml", "metadata"
+        "Auxiliary metadata in xml format for .sid files", "application/xml", "metadata"
     ),
     ".sid.xml": TypeDescriptor(
         "Metadata in xml format for .sid files", "application/xml", "metadata"
@@ -78,14 +78,10 @@ file_types: dict[str, TypeDescriptor] = {
         "metadata",
     ),
     ".prj": TypeDescriptor(
-        "Projection definition for ESRI Shapefile",
-        "text/plain",
-        "metadata",
+        "Projection definition for ESRI Shapefile", "text/plain", "metadata"
     ),
     ".cpg": TypeDescriptor(
-        "Character encoding definition for ESRI Shapefile",
-        "text/plain",
-        "metadata",
+        "Character encoding definition for ESRI Shapefile", "text/plain", "metadata"
     ),
     ".tif.vat.dbf": TypeDescriptor(
         "Raster Attribute Table (VAT) for GeoTIFF",
@@ -99,27 +95,133 @@ file_types: dict[str, TypeDescriptor] = {
     ),
     ".sid": TypeDescriptor("MrSID raster image", "image/x-mrsid", "data"),
     ".zip": TypeDescriptor("Zip archive", "application/zip", "data"),
-    ".tif": TypeDescriptor("Tif image", "image/tiff", "data"),
-    ".laz": TypeDescriptor("Zipped Lidar", "application/vnd.las", "data"),
+    ".laz": TypeDescriptor("Compressed LiDAR point cloud", "application/vnd.laszip", "data"),
     ".img": TypeDescriptor("Raster Image file", "image/x-img", "data"),
     ".jp2": TypeDescriptor("Raster Image file", "image/jp2", "data"),
     ".tif": TypeDescriptor("GeoTIFF raster image", "image/tiff", "data"),
     ".jpg": TypeDescriptor("JPEG raster image", "image/jpeg", "data"),
     ".shp": TypeDescriptor(
-        "ESRI Shapefile geometry data",
-        "application/x-shapefile",
-        "data",
+        "ESRI Shapefile geometry data", "application/x-shapefile", "data"
     ),
     ".dbf": TypeDescriptor(
-        "dBase attribute table for ESRI Shapefile",
-        "application/vnd.dbase",
-        "data",
+        "dBase attribute table for ESRI Shapefile", "application/vnd.dbase", "data"
     ),
     ".shx": TypeDescriptor(
-        "ESRI Shapefile geometry index",
+        "ESRI Shapefile geometry index", "application/octet-stream", "data"
+    ),
+    ".json": TypeDescriptor("JSON data file", "application/json", "data"),
+    ".geojson": TypeDescriptor(
+        "GeoJSON geographic feature data", "application/geo+json", "data"
+    ),
+    ".gpkg": TypeDescriptor(
+        "GeoPackage geospatial database", "application/geopackage+sqlite3", "data"
+    ),
+    ".fgb": TypeDescriptor(
+        "FlatGeobuf vector data", "application/vnd.flatgeobuf", "data"
+    ),
+    ".kml": TypeDescriptor(
+        "Keyhole Markup Language geographic data",
+        "application/vnd.google-earth.kml+xml",
+        "data",
+    ),
+    ".kmz": TypeDescriptor(
+        "Compressed KML geographic data", "application/vnd.google-earth.kmz", "data"
+    ),
+    ".las": TypeDescriptor(
+        "LAS LiDAR point cloud data", "application/vnd.las", "data"
+    ),
+    ".copc.laz": TypeDescriptor(
+        "Cloud Optimized Point Cloud (COPC)",
+        "application/vnd.laszip+copc",
+        "data",
+    ),
+    ".csv": TypeDescriptor("Comma-separated values", "text/csv", "data"),
+    ".parquet": TypeDescriptor(
+        "Apache Parquet data", "application/vnd.apache.parquet", "data"
+    ),
+    ".geoparquet": TypeDescriptor(
+        "GeoParquet geospatial data", "application/vnd.apache.parquet", "data"
+    ),
+    ".vrt": TypeDescriptor(
+        "GDAL virtual dataset referencing raster or vector data",
+        "application/xml",
+        "data",
+    ),    
+    ".nc": TypeDescriptor(
+        "NetCDF multidimensional scientific data, including geospatial datasets",
+        "application/x-netcdf",
+        "data",
+    ),
+    ".h5": TypeDescriptor(
+        "HDF5 scientific data", "application/x-hdf5", "data"
+    ),
+    ".asc": TypeDescriptor("ESRI ASCII Grid raster", "text/plain", "data"),
+    ".gdb": TypeDescriptor(
+        "ESRI File Geodatabase directory containing spatial and attribute datasets",
         "application/octet-stream",
         "data",
     ),
+    ".yaml": TypeDescriptor("YAML metadata file", "application/yaml", "metadata"),
+    ".yml": TypeDescriptor("YAML metadata file", "application/yaml", "metadata"),
+    ".html": TypeDescriptor("HTML documentation", "text/html", "metadata"),
+    ".htm": TypeDescriptor("HTML documentation", "text/html", "metadata"),
+    ".md": TypeDescriptor("Markdown documentation", "text/markdown", "metadata"),
+    ".xlsx": TypeDescriptor(
+        "Microsoft Excel spreadsheet",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "metadata",
+    ),
+    ".xls": TypeDescriptor(
+        "Microsoft Excel spreadsheet (legacy)",
+        "application/vnd.ms-excel",
+        "metadata",
+    ),
+    ".jsonld": TypeDescriptor(
+        "JSON-LD linked data metadata", "application/ld+json", "metadata"
+    ),
+    ".shp.xml": TypeDescriptor(
+        "ESRI Shapefile XML metadata", "application/xml", "metadata"
+    ),
+    ".dbf.xml": TypeDescriptor(
+        "dBase attribute table XML metadata", "application/xml", "metadata"
+    ),
+    ".iso.xml": TypeDescriptor(
+        "ISO geographic metadata", "application/xml", "metadata"
+    ),
+    ".qmd": TypeDescriptor("QGIS metadata file", "application/xml", "metadata"),
+    ".sbn": TypeDescriptor(
+        "ESRI Shapefile spatial index", "application/octet-stream", "metadata"
+    ),
+    ".sbx": TypeDescriptor(
+        "ESRI Shapefile spatial index companion",
+        "application/octet-stream",
+        "metadata",
+    ),
+    ".qix": TypeDescriptor(
+        "Shapefile spatial index", "application/octet-stream", "metadata"
+    ),
+    ".lyr": TypeDescriptor(
+        "ArcGIS layer definition", "application/octet-stream", "metadata"
+    ),
+    ".lyrx": TypeDescriptor(
+        "ArcGIS Pro layer definition", "application/octet-stream", "metadata"
+    ),
+    ".qml": TypeDescriptor("QGIS layer styling", "application/xml", "metadata"),
+    ".sld": TypeDescriptor(
+        "Styled Layer Descriptor", "application/xml", "metadata"
+    ),
+    ".tfwx": TypeDescriptor(
+        "Extended TIFF world file", "text/plain", "metadata"
+    ),
+    ".jgw": TypeDescriptor("JPEG world file", "text/plain", "metadata"),
+    ".pgw": TypeDescriptor("PNG world file", "text/plain", "metadata"),
+    ".wld": TypeDescriptor("Generic world file", "text/plain", "metadata"),
+    ".ovr": TypeDescriptor(
+        "Raster overview pyramids", "application/octet-stream", "metadata"
+    ),
+    ".rrd": TypeDescriptor(
+        "Reduced resolution raster dataset", "application/octet-stream", "metadata"
+    )
 }
 
 

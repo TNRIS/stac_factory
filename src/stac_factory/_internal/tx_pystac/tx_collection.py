@@ -2,7 +2,7 @@ import json, pystac, geopandas, os
 from osgeo import gdal
 from pandas import DataFrame
 from pathlib import Path
-
+import shapely
 # Local imports
 from stac_factory.root import CITY_BOUNDARIES, COUNTY_BOUNDARIES, TEST_GEOJSON_ROOT
 
@@ -47,17 +47,23 @@ class TxCollection(pystac.Collection):
     ):
         href = f"./catalog/{collection_name}/collection.json"
         wh_client: WarehouseClient = WarehouseClient(data_wh_configuration)
-        # Configure panda_layer using geopandas, vsipathing capabilities.
-        vsi_path = f"/vsizip/vsicurl/{wh_client.get_filename_path(s3_collection.index_asset.path)}"
-        panda_layer = None
-        if(is_s3):
-            panda_layer = geopandas.GeoDataFrame.from_file(vsi_path, layer=0).to_crs(
-                "EPSG:4326"
-            )
-        else:
-            panda_layer = geopandas.GeoDataFrame.from_file(s3_collection.index_asset.path, layer=0).to_crs(
-                "EPSG:4326"
-            )
+        # Configure panda_layer using geopandas, vsipathing capabilities. Fallback to geojson if available.
+        
+        panda_layer = geopandas.GeoDataFrame.from_file(wh_client.get_filename_path(s3_collection.manual_geojson_extent.path)).to_crs("EPSG:4326")
+        self.tile = None
+        
+        if s3_collection.index_asset: #Fallback removed at request from stratmap.
+            vsi_path = f"/vsizip/vsicurl/{wh_client.get_filename_path(s3_collection.index_asset.path)}"
+            if(is_s3):
+                panda_layer = geopandas.GeoDataFrame.from_file(vsi_path, layer=0).to_crs(
+                    "EPSG:4326"
+                )
+            else:
+                panda_layer = geopandas.GeoDataFrame.from_file(s3_collection.index_asset.path, layer=0).to_crs(
+                    "EPSG:4326"
+                )
+            self.tile = panda_layer.to_dict()
+
         spatial_extent = pystac.SpatialExtent(panda_layer.total_bounds.tolist())
         extent = pystac.Extent(spatial_extent, textent)
         super().__init__(
@@ -77,14 +83,21 @@ class TxCollection(pystac.Collection):
         self.collection_name = collection_name
         self.stac_extensions = stac_extensions
 
-        self.tile = self.panda_layer.to_dict()
         self.index: TileIndex = TileIndex(self.panda_layer)
 
         # if ('VerDate' in self.index.dict):
         #     temporal = pystac.TemporalExtent([datetime.fromisoformat(self.index.dict.get("VerDate")), datetime.fromisoformat(self.index.dict.get("VerDate"))])
 
         self.construct_spatial_tags()
-        if self.index:
+        if getattr(self.s3_collection, "manual_geojson_extent", None):
+            layer = geopandas.GeoDataFrame.from_file(wh_client.get_filename_path(s3_collection.manual_geojson_extent.path)).to_crs("EPSG:4326")
+        
+            # footprint of a collection as a .geojson file format. Simplification removed at stratmaps behest.
+            outline = json.loads(shapely.to_geojson(layer.union_all(), indent=0))
+            self.extra_fields["txgio:geometry"] = outline
+
+
+        elif self.index:
             self.extra_fields["txgio:geometry"] = self.index.outline
 
         self.builder = RoleBuilder(data_wh_configuration.BUCKET_URL)
@@ -160,7 +173,7 @@ class TxCollection(pystac.Collection):
                 resources,
                 sreference,
                 self.id,
-                self.tile,
+                getattr(self, "tile", None),
                 getattr(self, "resolution", None),
                 self.data_wh_configuration,
                 self.builder,
@@ -172,10 +185,8 @@ class TxCollection(pystac.Collection):
 
         if tx_item and len(resources) and len(tx_item.links):
             self.add_item(item=tx_item)
-            return tx_item
-        else:
-            log_info(f"No known filetype for filename: {resources[0].filename}.")
-            return None
+            return tx_item            
+        return None
 
     def build_stac_items(self):
         resources = []
