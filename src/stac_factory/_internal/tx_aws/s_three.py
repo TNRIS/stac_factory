@@ -54,6 +54,7 @@ class S3Collection:
     def __init__(self, resources):
         self.paths: DataWhPath
         self.index_asset: AssetPath
+        self.manual_geojson_extent: AssetPath
 
         if len(resources):
             # Configure the common parts
@@ -101,7 +102,10 @@ class S3Collection:
                     )
 
                     if asset.type == "index":
-                        self.index_asset = asset
+                        if asset.ext == ".zip":
+                            self.index_asset = asset
+                        elif asset.ext == ".json":
+                            self.manual_geojson_extent = asset
 
                     assets.append(asset)
                 elif resource_type == "items":
@@ -332,7 +336,6 @@ class LocalWarehouseClient:
             if file_path.is_file():
                 from types import SimpleNamespace
                 import hashlib
-
                 
                 md5 = hashlib.md5()
 

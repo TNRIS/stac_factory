@@ -2,7 +2,7 @@ import pystac, requests, json
 from datetime import datetime
 import pandas
 
-from stac_factory.root import ROOT, CROSS_WALK
+from stac_factory.root import ROOT, CROSS_WALK_LORE
 from .tx_collection import TxCollection
 
 # AWS imports
@@ -29,7 +29,7 @@ class TxHistoricCollection(TxCollection):
             # Run the cross walk function.
             coll_api = self.lore_xwalk(collection_name)
 
-            if not s3_collection.index_asset:
+            if not s3_collection.index_asset or s3_collection.manual_geojson_extent:
                 log_info(f"{collection_name} has no index asset.")
                 return
 
@@ -71,12 +71,20 @@ class TxHistoricCollection(TxCollection):
                 log_info(f"There is no api entry found for {collection_name}")
 
         except Exception as e:
-            log_info(f"Cannot build metadata from api. {collection_name}")
+            log_info(f"Cannot build metadata for historic collection. {collection_name}. Please check the following exception and ensure a tile index file and attribute table are configured as expected. and json file with collection extent is present.")
             log_exception(e)
             return None
 
     def lore_xwalk(self, name):
         coll_api_url = ""
+
+
+
+        cross_walk = pandas.read_excel(CROSS_WALK_LORE, ["LORE"])["LORE"]
+        for i in cross_walk.itertuples():
+            if i[8] == name:
+                coll_api_url = f'{self.settings["API_URL"]}/api/v1/historical/collections?collection_id={i.collection_id}'
+                return requests.get(coll_api_url).json()
 
         try:
             coll_api_url = f'{self.settings["API_URL"]}/api/v1/historical/collections?collection_id={name}'
@@ -84,11 +92,7 @@ class TxHistoricCollection(TxCollection):
         except Exception as e:
             print(e)
 
-        cross_walk = pandas.read_excel(CROSS_WALK, ["LORE"])["LORE"]
-        for i in cross_walk.itertuples():
-            if i[8] == name:
-                coll_api_url = f'{self.settings["API_URL"]}/api/v1/historical/collections?collection_id={i.collection_id}'
-                return requests.get(coll_api_url).json()
+
 
     def __set_collection_meta_data(self, coll_api: dict):
         """
@@ -129,6 +133,10 @@ class TxHistoricCollection(TxCollection):
 
         products = {}
         products_obj = json.loads(coll_api['products'])
+
+
+
+
         # Parse products.
         products['coverage'] = products_obj['coverage']
         products['number_of_frames'] = products_obj['number_of_frames']
@@ -137,6 +145,20 @@ class TxHistoricCollection(TxCollection):
 
         self.extra_fields["txgio:products"] = products
 
+
+        # Replace Parse Products section with this depending on products discussion.
+
+        # if coll_api["products"]:
+        #     products_obj = json.loads(coll_api["products"])
+
+        #     if products_obj.get("coverage") is not None:
+        #         self.extra_fields["txgio:coverage"] = str(products_obj["coverage"])
+
+        #     if products_obj.get("number_of_frames") is not None:
+        #         self.extra_fields["txgio:number_of_frames"] = str(products_obj["number_of_frames"])
+
+        #     if products_obj.get("frame_size") is not None:
+        #         self.extra_fields["txgio:frame_size"] = str(products_obj["frame_size"])
         self.license = (
             coll_api["license_abbreviation"]
             if coll_api["license_abbreviation"]
