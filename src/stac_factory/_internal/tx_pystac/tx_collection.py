@@ -93,7 +93,7 @@ class TxCollection(pystac.Collection):
             layer = geopandas.GeoDataFrame.from_file(wh_client.get_filename_path(s3_collection.manual_geojson_extent.path)).to_crs("EPSG:4326")
         
             # footprint of a collection as a .geojson file format. Simplification removed at stratmaps behest.
-            outline = json.loads(shapely.to_geojson(layer.union_all(), indent=0))
+            outline = json.loads(layer.to_json())
             self.extra_fields["txgio:geometry"] = outline
 
 

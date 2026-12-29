@@ -25,8 +25,8 @@ class TileIndex:
         """
         try:
             # footprint of a collection as a .geojson file format. Must be of type Polygon or MultiPolygon. 
-            self.geometry = panda_layer.union_all()
-            self.outline = json.loads(shapely.to_geojson(self.geometry, indent=0))
+            self.geometry = panda_layer
+            self.outline = json.loads(panda_layer.to_json())
             self.dict = panda_layer.to_dict()
         except Exception as e:
             log_exception(e)
